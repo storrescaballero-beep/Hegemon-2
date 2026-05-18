@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HEGEMON">
+<meta name="theme-color" content="#0a0a0a">
+<title>HEGEMON</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #141414;
+  --bg3: #1c1c1c;
+  --bg4: #242424;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0ede8;
+  --text2: #9a9690;
+  --text3: #5a5754;
+  --green: #1D9E75;
+  --green-light: #E1F5EE;
+  --green-dark: #0F6E56;
+  --green-text: #085041;
+  --amber: #EF9F27;
+  --amber-bg: #1a1408;
+  --amber-text: #d4880f;
+  --purple: #7F77DD;
+  --purple-bg: #0f0e1a;
+  --purple-text: #a09ae8;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: -apple-system, 'SF Pro Text', sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; padding-top: var(--safe-top); }
+#content { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+#content::-webkit-scrollbar { display: none; }
+.screen { display: none; padding: 0 0 90px; }
+.screen.active { display: block; }
+
+/* NAV BAR */
+#navbar { flex-shrink: 0; display: flex; border-top: 0.5px solid var(--border); background: rgba(10,10,10,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding-bottom: calc(8px + var(--safe-bottom)); }
+.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 0 0; cursor: pointer; opacity: 0.35; transition: opacity 0.2s; }
+.nav-item.active { opacity: 1; }
+.nav-icon { font-size: 22px; line-height: 1; }
+.nav-label { font-size: 10px; color: var(--text2); letter-spacing: 0.01em; }
+.nav-item.active .nav-label { color: var(--green); }
+
+/* COMMON */
+.pad { padding: 0 20px; }
+.brand { font-size: 10px; font-weight: 600; color: var(--green); letter-spacing: 0.12em; text-transform: uppercase; }
+.section-title { font-size: 22px; font-weight: 600; color: var(--text); letter-spacing: -0.3px; }
+.section-sub { font-size: 14px; color: var(--text2); line-height: 1.55; }
+.divider { height: 0.5px; background: var(--border); margin: 16px 0; }
+.section-head { font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 0.09em; text-transform: uppercase; margin: 18px 0 10px; }
+
+/* CARDS */
+.card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 10px; }
+.card-label { font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.card-title { font-size: 15px; font-weight: 500; color: var(--text); line-height: 1.45; margin-bottom: 4px; }
+.card-sub { font-size: 13px; color: var(--text2); line-height: 1.5; }
+.card-action { font-size: 13px; color: var(--green); margin-top: 10px; font-weight: 500; }
+
+/* STRIPS */
+.green-strip { border-left: 2.5px solid var(--green); padding: 12px 14px; background: rgba(29,158,117,0.08); margin-bottom: 10px; }
+.green-strip .sl { font-size: 10px; font-weight: 600; color: var(--green); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.green-strip .st { font-size: 13px; color: #9FE1CB; line-height: 1.55; }
+.amber-strip { border-left: 2.5px solid var(--amber); padding: 12px 14px; background: var(--amber-bg); margin-bottom: 10px; }
+.amber-strip .sl { font-size: 10px; font-weight: 600; color: var(--amber-text); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.amber-strip .st { font-size: 13px; color: #d4a830; line-height: 1.55; }
+.purple-strip { border-left: 2.5px solid var(--purple); padding: 12px 14px; background: var(--purple-bg); margin-bottom: 10px; border-radius: 0; }
+.purple-strip .sl { font-size: 10px; font-weight: 600; color: var(--purple-text); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.purple-strip .st { font-size: 14px; color: #c5c0f5; line-height: 1.55; font-weight: 500; }
+
+/* RETO */
+.reto-card { background: var(--bg3); border-radius: 16px; padding: 16px; margin-bottom: 10px; border: 0.5px solid var(--border); }
+.reto-num { font-size: 10px; font-weight: 600; color: var(--green); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.reto-text { font-size: 16px; font-weight: 500; color: var(--text); line-height: 1.45; margin-bottom: 6px; }
+.reto-sub { font-size: 13px; color: var(--text2); line-height: 1.5; margin-bottom: 12px; }
+.check-row { display: flex; align-items: center; gap: 10px; }
+.check-circle { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; flex-shrink: 0; }
+.check-circle.done { background: var(--green); border-color: var(--green); }
+.check-circle svg { width: 12px; height: 12px; stroke: #fff; stroke-width: 2.5; fill: none; display: none; }
+.check-circle.done svg { display: block; }
+.check-label { font-size: 13px; color: var(--text2); transition: color 0.2s; }
+.check-circle.done + .check-label { color: var(--green); }
+
+/* BTN */
+.btn { background: var(--green); color: #fff; border: none; border-radius: 14px; padding: 14px 20px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 12px; letter-spacing: -0.1px; transition: background 0.15s, transform 0.1s; }
+.btn:active { background: var(--green-dark); transform: scale(0.98); }
+.btn-ghost { background: none; border: 0.5px solid var(--border2); color: var(--text2); border-radius: 14px; padding: 12px 20px; font-size: 14px; cursor: pointer; width: 100%; margin-top: 8px; }
+
+/* HEADER */
+.screen-header { padding: 20px 20px 0; margin-bottom: 6px; }
+
+/* CHAT */
+.chat-wrap { display: flex; flex-direction: column; gap: 0; padding: 0 16px; }
+.bubble-mentor { background: var(--bg3); border-radius: 18px 18px 18px 4px; padding: 12px 15px; font-size: 15px; color: var(--text); line-height: 1.65; margin-bottom: 10px; max-width: 86%; border: 0.5px solid var(--border); }
+.bubble-user { background: var(--green); border-radius: 18px 18px 4px 18px; padding: 12px 15px; font-size: 15px; color: #fff; line-height: 1.65; margin-bottom: 10px; max-width: 86%; margin-left: auto; }
+.chat-input-bar { position: sticky; bottom: 0; background: rgba(10,10,10,0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 10px 16px 12px; border-top: 0.5px solid var(--border); display: flex; gap: 10px; align-items: flex-end; }
+#chat-input { flex: 1; background: var(--bg3); border: 0.5px solid var(--border2); border-radius: 20px; padding: 10px 16px; font-size: 15px; color: var(--text); outline: none; resize: none; max-height: 100px; font-family: inherit; line-height: 1.5; }
+#chat-input::placeholder { color: var(--text3); }
+#chat-send { width: 36px; height: 36px; border-radius: 50%; background: var(--green); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s; }
+#chat-send:active { background: var(--green-dark); }
+#chat-send svg { width: 16px; height: 16px; stroke: #fff; stroke-width: 2; fill: none; }
+.typing-indicator { display: flex; gap: 5px; align-items: center; padding: 14px 15px; background: var(--bg3); border-radius: 18px 18px 18px 4px; width: fit-content; margin-bottom: 10px; border: 0.5px solid var(--border); }
+.td { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); animation: tp 1.2s infinite; }
+.td:nth-child(2) { animation-delay: 0.18s; }
+.td:nth-child(3) { animation-delay: 0.36s; }
+@keyframes tp { 0%,80%,100%{opacity:0.25;transform:scale(0.85)} 40%{opacity:1;transform:scale(1)} }
+
+/* DIARIO */
+.tab-row { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
+.tab-row::-webkit-scrollbar { display: none; }
+.diari-tab { padding: 7px 16px; border-radius: 20px; border: 0.5px solid var(--border2); background: none; font-size: 13px; color: var(--text2); cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+.diari-tab.active { background: var(--green); color: #fff; border-color: var(--green); }
+.write-area { width: 100%; min-height: 160px; background: transparent; border: none; border-bottom: 0.5px solid var(--border); font-size: 16px; color: var(--text); font-family: Georgia, 'Times New Roman', serif; line-height: 1.85; padding: 6px 0; resize: none; outline: none; caret-color: var(--green); }
+.write-area::placeholder { color: var(--text3); font-style: italic; }
+.word-count { font-size: 11px; color: var(--text3); text-align: right; margin-top: 4px; }
+.mood-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+.mood-pill { padding: 6px 14px; border-radius: 20px; border: 0.5px solid var(--border2); background: none; font-size: 13px; color: var(--text2); cursor: pointer; transition: all 0.15s; }
+.mood-pill.sel { background: rgba(29,158,117,0.15); color: #9FE1CB; border-color: var(--green); }
+.analysis-result { margin-top: 8px; }
+.ar-card { background: var(--bg2); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; border: 0.5px solid var(--border); }
+.ar-label { font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.ar-text { font-size: 14px; color: var(--text); line-height: 1.65; }
+.loading-wrap { display: flex; flex-direction: column; align-items: center; padding: 40px 20px; gap: 16px; }
+.loading-dots { display: flex; gap: 6px; }
+
+/* MEMORIA */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.stat-box { background: var(--bg2); border-radius: 12px; padding: 12px 8px; text-align: center; border: 0.5px solid var(--border); }
+.stat-num { font-size: 22px; font-weight: 600; color: var(--text); }
+.stat-lbl { font-size: 10px; color: var(--text3); margin-top: 2px; }
+.pat-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+.pat-name { font-size: 13px; color: var(--text); flex: 1; }
+.pat-bar { width: 80px; height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; flex-shrink: 0; }
+.pat-fill { height: 100%; background: var(--green); border-radius: 2px; }
+.pat-pct { font-size: 11px; color: var(--text3); min-width: 28px; text-align: right; }
+.moment-card { background: var(--bg2); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; border: 0.5px solid var(--border); cursor: pointer; }
+.moment-date { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+.moment-text { font-size: 14px; color: var(--text); line-height: 1.6; margin-bottom: 4px; }
+.moment-impact { font-size: 12px; color: var(--green); }
+
+/* PERFIL */
+.avatar { width: 56px; height: 56px; border-radius: 50%; background: rgba(29,158,117,0.15); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; color: var(--green); border: 1.5px solid rgba(29,158,117,0.3); }
+.profile-tag { display: inline-block; font-size: 12px; background: rgba(29,158,117,0.15); color: #9FE1CB; padding: 4px 12px; border-radius: 20px; margin-top: 4px; }
+.pref-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 0.5px solid var(--border); font-size: 15px; color: var(--text); }
+.pref-val { font-size: 14px; color: var(--text2); }
+
+/* ONBOARDING */
+#onboarding { position: fixed; inset: 0; background: var(--bg); z-index: 100; display: flex; flex-direction: column; padding: var(--safe-top) 0 var(--safe-bottom); }
+.ob-content { flex: 1; overflow-y: auto; padding: 0 24px 24px; }
+.ob-hidden { display: none !important; }
+.ob-step { display: none; }
+.ob-step.active { display: block; }
+.ob-progress { height: 2px; background: var(--bg3); margin: 0 24px 28px; border-radius: 1px; }
+.ob-prog-fill { height: 100%; background: var(--green); border-radius: 1px; transition: width 0.4s ease; }
+.ob-brand { font-size: 11px; font-weight: 600; color: var(--green); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 20px; padding-top: 20px; }
+.ob-q { font-size: 20px; font-weight: 600; color: var(--text); line-height: 1.4; margin-bottom: 8px; }
+.ob-sub { font-size: 14px; color: var(--text2); font-style: italic; line-height: 1.55; margin-bottom: 24px; }
+.ob-opt { display: block; width: 100%; text-align: left; background: var(--bg2); border: 0.5px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; font-size: 14px; color: var(--text); line-height: 1.5; transition: all 0.15s; }
+.ob-opt.sel { border-color: var(--green); background: rgba(29,158,117,0.1); color: #9FE1CB; }
+.ob-letter { font-size: 11px; font-weight: 600; color: var(--text3); margin-right: 10px; }
+.ob-opt.sel .ob-letter { color: var(--green); }
+.ob-nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; border-top: 0.5px solid var(--border); background: var(--bg); }
+.ob-back { background: none; border: none; font-size: 14px; color: var(--text2); cursor: pointer; padding: 8px 0; }
+.ob-next { background: var(--green); color: #fff; border: none; border-radius: 12px; padding: 12px 24px; font-size: 14px; font-weight: 600; cursor: pointer; opacity: 0.35; transition: opacity 0.2s; }
+.ob-next.ready { opacity: 1; }
+.result-profile { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 8px; letter-spacing: -0.5px; }
+.result-desc { font-size: 15px; color: var(--text2); line-height: 1.7; margin-bottom: 16px; }
+.result-insight { border-left: 2.5px solid var(--green); padding: 12px 14px; background: rgba(29,158,117,0.08); margin-bottom: 14px; }
+.result-insight p { font-size: 14px; color: #9FE1CB; line-height: 1.6; }
+.trait-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+.trait-box { background: var(--bg2); border-radius: 12px; padding: 12px 14px; border: 0.5px solid var(--border); }
+.trait-label { font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.trait-val { font-size: 13px; color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onboarding">
+  <div class="ob-progress"><div class="ob-prog-fill" id="ob-prog" style="width:0%"></div></div>
+  <div class="ob-content" id="ob-body"></div>
+  <div class="ob-nav">
+    <button class="ob-back" id="ob-back-btn" onclick="obBack()">← Anterior</button>
+    <button class="ob-next" id="ob-next-btn" onclick="obNext()">Siguiente →</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+  <div id="content">
+
+    <!-- HOME -->
+    <div id="sc-home" class="screen active">
+      <div class="screen-header pad">
+        <div class="brand" style="margin-bottom:6px">HEGEMON</div>
+        <div style="font-size:24px;font-weight:600;color:var(--text);letter-spacing:-0.4px" id="greeting">Buenos días.</div>
+        <div style="font-size:14px;color:var(--text2);margin-top:2px" id="today-str"></div>
+      </div>
+      <div class="pad">
+        <div class="divider"></div>
+        <div class="green-strip" style="cursor:pointer" onclick="navTo('sc-memoria')">
+          <div class="sl">El mentor tiene algo que decirte</div>
+          <div class="st">Llevas 23 días escribiendo sobre la misma conversación. Hoy sería un buen momento para tenerla.</div>
+        </div>
+        <div class="section-head">Ritual de hoy</div>
+        <div class="card" style="cursor:pointer" onclick="navTo('sc-diario')">
+          <div class="card-label">Ritual matutino</div>
+          <div class="card-title">¿Qué evitarías que pasara hoy — y por qué exactamente eso?</div>
+          <div class="card-action">Escribir ahora →</div>
+        </div>
+        <div class="section-head">Reto del día</div>
+        <div class="reto-card">
+          <div class="reto-num">Reto · Día 24</div>
+          <div class="reto-text">Envía el mensaje que llevas una semana redactando y borrando.</div>
+          <div class="reto-sub">No tiene que ser perfecto. Solo tiene que salir.</div>
+          <div class="check-row">
+            <div class="check-circle" id="home-check" onclick="toggleCheck()">
+              <svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+            </div>
+            <span class="check-label" id="check-lbl">Marcar como hecho</span>
+          </div>
+        </div>
+        <div class="amber-strip" style="cursor:pointer" onclick="navTo('sc-memoria')">
+          <div class="sl">Patrón detectado esta semana</div>
+          <div class="st">Cada victoria va seguida de una nueva excusa. El sistema lo ha visto tres veces.</div>
+        </div>
+        <div class="section-head">Esta noche</div>
+        <div class="card">
+          <div class="card-label">Revisión nocturna — disponible desde las 20:00</div>
+          <div class="card-title">¿Dónde actuaste diferente a lo que dices que valoras hoy?</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENTOR -->
+    <div id="sc-mentor" class="screen">
+      <div class="screen-header pad">
+        <div class="brand" style="margin-bottom:4px">Mentor</div>
+        <div class="section-title">Sesión de hoy</div>
+        <div class="section-sub" style="margin-top:2px">No está aquí para hacerte sentir bien</div>
+      </div>
+      <div class="divider" style="margin:8px 20px"></div>
+      <div class="chat-wrap" id="chat-msgs">
+        <div class="bubble-mentor" id="opening-bubble"></div>
+      </div>
+      <div style="height:80px"></div>
+      <div class="chat-input-bar">
+        <textarea id="chat-input" placeholder="Responde al mentor..." rows="1" oninput="autoResize(this)" onkeydown="chatKey(event)"></textarea>
+        <button id="chat-send" onclick="sendChat()">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2" stroke="none" fill="white"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- DIARIO -->
+    <div id="sc-diario" class="screen">
+      <div class="screen-header pad">
+        <div class="brand" style="margin-bottom:4px">Diario</div>
+        <div class="section-title">Escribe hoy</div>
+      </div>
+      <div class="pad">
+        <div class="tab-row">
+          <button class="diari-tab active" onclick="setDiaryTab('morning',this)">Ritual matutino</button>
+          <button class="diari-tab" onclick="setDiaryTab('night',this)">Revisión nocturna</button>
+          <button class="diari-tab" onclick="setDiaryTab('libre',this)">Entrada libre</button>
+        </div>
+        <div id="diary-prompt" class="green-strip" style="margin-bottom:14px">
+          <div class="sl" id="dp-label">Pregunta de apertura</div>
+          <div class="st" id="dp-text" style="font-weight:500;font-size:14px;color:#c5f0e0">¿Qué evitarías que pasara hoy — y por qué exactamente eso?</div>
+        </div>
+        <div style="font-size:13px;color:var(--text3);font-style:italic;margin-bottom:10px" id="dp-sub">No pienses la respuesta. Escribe lo primero que aparezca.</div>
+        <textarea class="write-area" id="diary-text" placeholder="Escribe aquí. Este espacio es solo tuyo..." oninput="diaryCount(this)"></textarea>
+        <div class="word-count" id="diary-wc">0 palabras</div>
+        <div class="divider"></div>
+        <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px">Estado ahora mismo</div>
+        <div class="mood-wrap" id="mood-wrap">
+          <button class="mood-pill" onclick="selMood(this)">Cargado</button>
+          <button class="mood-pill" onclick="selMood(this)">Tranquilo</button>
+          <button class="mood-pill" onclick="selMood(this)">Tenso</button>
+          <button class="mood-pill" onclick="selMood(this)">Enfocado</button>
+          <button class="mood-pill" onclick="selMood(this)">Vacío</button>
+          <button class="mood-pill" onclick="selMood(this)">Inquieto</button>
+          <button class="mood-pill" onclick="selMood(this)">Lúcido</button>
+        </div>
+        <div id="diary-result"></div>
+        <button class="btn" onclick="analyzeDiary()">Analizar con el mentor →</button>
+        <button class="btn-ghost" onclick="saveDiaryOnly()">Guardar sin análisis</button>
+      </div>
+    </div>
+
+    <!-- MEMORIA -->
+    <div id="sc-memoria" class="screen">
+      <div class="screen-header pad">
+        <div class="brand" style="margin-bottom:4px">Memoria</div>
+        <div class="section-title">Lo que el sistema sabe de ti</div>
+        <div class="section-sub" style="margin-top:4px">31 días. Lo que emerge cuando alguien te escucha de verdad.</div>
+      </div>
+      <div class="pad">
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-num">31</div><div class="stat-lbl">días</div></div>
+          <div class="stat-box"><div class="stat-num">47</div><div class="stat-lbl">entradas</div></div>
+          <div class="stat-box"><div class="stat-num">12</div><div class="stat-lbl">retos</div></div>
+        </div>
+        <div class="purple-strip">
+          <div class="sl">Momento de quiebre</div>
+          <div class="st">"Llevas 23 días escribiendo sobre la conversación con tu padre. En la vida real, ninguna."</div>
+        </div>
+        <div class="green-strip">
+          <div class="sl">El sistema ve esta semana</div>
+          <div class="st">Tu energía baja cada miércoles. Tus entradas de ese día siempre terminan con una justificación, no con una decisión.</div>
+        </div>
+        <div class="amber-strip">
+          <div class="sl">Patrón — semanas 3 y 4</div>
+          <div class="st">Cada vez que describes una victoria, la siguiente entrada introduce una nueva excusa. Lo has hecho cuatro veces.</div>
+        </div>
+        <div class="section-head">Patrones más frecuentes</div>
+        <div class="pat-row"><div class="pat-name">Conversaciones evitadas</div><div class="pat-bar"><div class="pat-fill" style="width:88%"></div></div><div class="pat-pct">88%</div></div>
+        <div class="pat-row"><div class="pat-name">Miedo al juicio externo</div><div class="pat-bar"><div class="pat-fill" style="width:72%"></div></div><div class="pat-pct">72%</div></div>
+        <div class="pat-row"><div class="pat-name">Culpa post-decisión</div><div class="pat-bar"><div class="pat-fill" style="width:61%"></div></div><div class="pat-pct">61%</div></div>
+        <div class="pat-row"><div class="pat-name">Logros minimizados</div><div class="pat-bar"><div class="pat-fill" style="width:44%"></div></div><div class="pat-pct">44%</div></div>
+        <div class="pat-row" style="border:none"><div class="pat-name">Energía ligada al resultado</div><div class="pat-bar"><div class="pat-fill" style="width:38%"></div></div><div class="pat-pct">38%</div></div>
+        <div class="section-head">Momentos clave</div>
+        <div class="moment-card">
+          <div class="moment-date">Día 8 — Ritual matutino</div>
+          <div class="moment-text">"Hoy me di cuenta de que llevo años actuando como si el tiempo fuera infinito."</div>
+          <div class="moment-impact">Primera vez que nombraste la urgencia real</div>
+        </div>
+        <div class="moment-card">
+          <div class="moment-date">Día 17 — Revisión nocturna</div>
+          <div class="moment-text">"Tuve la conversación. Fue incómoda. No entiendo por qué esperé tanto."</div>
+          <div class="moment-impact">Quiebre de patrón: acción vs. postergación</div>
+        </div>
+        <div class="moment-card">
+          <div class="moment-date">Día 24 — Entrada libre</div>
+          <div class="moment-text">"Me pregunto si hago este trabajo para cambiar o para poder decirme que lo intento."</div>
+          <div class="moment-impact">Nivel de honestidad más alto registrado</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERFIL -->
+    <div id="sc-perfil" class="screen">
+      <div class="screen-header pad">
+        <div class="brand" style="margin-bottom:14px">Mi perfil</div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+          <div class="avatar" id="profile-avatar">S</div>
+          <div>
+            <div style="font-size:18px;font-weight:600;color:var(--text)" id="profile-name">—</div>
+            <div class="profile-tag" id="profile-type">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="pad">
+        <div class="divider" style="margin-top:0"></div>
+        <div class="section-head">Tu carácter en construcción</div>
+        <div class="card" style="margin-bottom:8px" id="p-riesgo"><div class="card-label">Mayor riesgo</div><div class="card-title">—</div></div>
+        <div class="card" style="margin-bottom:8px" id="p-fuerza"><div class="card-label">Mayor fortaleza</div><div class="card-title">—</div></div>
+        <div class="card" style="margin-bottom:8px" id="p-practica"><div class="card-label">Primera práctica</div><div class="card-title">—</div></div>
+        <div class="divider"></div>
+        <div class="section-head">Configuración</div>
+        <div class="pref-row">Recordatorio matutino <span class="pref-val">7:00</span></div>
+        <div class="pref-row">Recordatorio nocturno <span class="pref-val">22:00</span></div>
+        <div class="pref-row">Plan <span style="font-size:12px;background:rgba(29,158,117,0.15);color:#9FE1CB;padding:3px 12px;border-radius:20px;font-weight:600">Premium</span></div>
+        <div class="pref-row" style="border:none;cursor:pointer;color:var(--text2)" onclick="resetApp()">Reiniciar app (nuevo perfil)</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="navbar">
+    <div class="nav-item active" id="tab-home" onclick="navTo('sc-home')">
+      <div class="nav-icon">🏠</div>
+      <span class="nav-label">Inicio</span>
+    </div>
+    <div class="nav-item" id="tab-mentor" onclick="navTo('sc-mentor')">
+      <div class="nav-icon">💬</div>
+      <span class="nav-label">Mentor</span>
+    </div>
+    <div class="nav-item" id="tab-diario" onclick="navTo('sc-diario')">
+      <div class="nav-icon">📓</div>
+      <span class="nav-label">Diario</span>
+    </div>
+    <div class="nav-item" id="tab-memoria" onclick="navTo('sc-memoria')">
+      <div class="nav-icon">📊</div>
+      <span class="nav-label">Memoria</span>
+    </div>
+    <div class="nav-item" id="tab-perfil" onclick="navTo('sc-perfil')">
+      <div class="nav-icon">👤</div>
+      <span class="nav-label">Perfil</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const OB_QUESTIONS = [
+  {
+    text: "¿Cuándo fue la última vez que actuaste diferente a lo que dices que valoras?",
+    sub: "No hace falta saber exactamente cuándo. Solo nota si la pregunta te produce algo.",
+    opts: ["Esta semana. Lo sé perfectamente.", "Hace tiempo, pero me viene algo a la mente.", "No lo recuerdo, puede que siempre lo haga.", "No creo que eso me pase con frecuencia."],
+    w: { recon:[3,1,2,0], vacio:[1,2,3,0], constructor:[2,3,1,0], alto:[2,1,0,3] }
+  },
+  {
+    text: "¿Qué conversación llevas posponiendo más de tres meses?",
+    sub: "La que te viene a la mente ahora mismo. Esa.",
+    opts: ["Una con alguien que me hizo daño.", "Una conmigo mismo sobre algo que no quiero ver.", "Una sobre un cambio grande que no me atrevo a hacer.", "No tengo ninguna. O no la identifico."],
+    w: { recon:[3,2,1,0], vacio:[1,3,2,0], constructor:[2,2,3,0], alto:[1,2,2,3] }
+  },
+  {
+    text: "Cuando algo sale mal, ¿cuál es tu primer movimiento interno?",
+    sub: "No el que deberías tener. El que realmente tienes.",
+    opts: ["Busco al responsable fuera de mí.", "Me lo cargo todo encima y me culpo.", "Analizo, pero desde la distancia emocional.", "Actúo rápido para no tener que sentirlo."],
+    w: { recon:[2,3,1,0], vacio:[1,2,3,0], constructor:[0,1,3,2], alto:[0,0,2,3] }
+  },
+  {
+    text: "Si alguien que te conoce bien tuviera que nombrarte un patrón que te limita, ¿cuál sería?",
+    sub: "El que ya sabes que dirían. El que produce un poco de vergüenza reconocer.",
+    opts: ["Que me cuesta soltar el pasado.", "Que busco reconocimiento externo para sentirme bien.", "Que evito el compromiso por miedo a equivocarme.", "Que nunca paro. Que huyo hacia adelante."],
+    w: { recon:[3,1,1,0], vacio:[0,3,1,1], constructor:[1,0,3,1], alto:[0,1,0,3] }
+  },
+  {
+    text: "¿Cuánto de tu vida actual elegiste conscientemente?",
+    sub: "No cuánto te gusta. Cuánto fue decisión real versus inercia, expectativa o miedo.",
+    opts: ["Muy poco. Llegué aquí sin darme cuenta.", "Algo, pero hay zonas que sigo sin tocar.", "Bastante, aunque hay decisiones que no he revisado.", "Casi todo. Soy muy deliberado con mis elecciones."],
+    w: { recon:[3,2,0,0], vacio:[2,3,1,0], constructor:[2,2,1,0], alto:[0,1,2,3] }
+  },
+  {
+    text: "Cuando tienes un momento de silencio real, sin móvil ni distracción, ¿qué aparece?",
+    sub: "No lo que quisieras que apareciera. Lo que realmente surge.",
+    opts: ["Dolor o tristeza que normalmente no dejo entrar.", "Una sensación de vacío que no sé nombrar.", "Preguntas sobre mi futuro que aún no tengo respondidas.", "Incomodidad. Raramente me permito esos momentos."],
+    w: { recon:[3,1,0,0], vacio:[0,3,1,1], constructor:[1,1,3,0], alto:[0,1,1,3] }
+  },
+  {
+    text: "¿Qué te trajo aquí hoy?",
+    sub: "Sin filtro. La respuesta más honesta que puedas dar.",
+    opts: ["Algo se rompió y necesito reconstruirme.", "Todo funciona, pero algo por dentro no encaja.", "Quiero construir carácter antes de que la vida me golpee.", "Quiero rendir más sin perderme en el proceso."],
+    w: { recon:[3,0,0,0], vacio:[0,3,0,0], constructor:[0,0,3,0], alto:[0,0,0,3] }
+  }
+];
+
+const PROFILES = {
+  recon: {
+    name: "El que se reconstruye",
+    type: "En reconstrucción · Día 1",
+    riesgo: "Quedarte atrapado en el pasado",
+    fuerza: "La profundidad que da el dolor real",
+    practica: "Dicotomía del control — mañana y noche",
+    opening: "Llevas un tiempo roto. Antes de seguir, necesito saber algo: ¿estás aquí para entender qué pasó, o para evitar sentirlo?",
+    system: "Eres el mentor estoico de HEGEMON. El usuario está en reconstrucción tras una ruptura importante.\n\nCARÁCTER:\n- Hablas como Epicteto: directo, breve, sin adornos\n- No validas el dolor para que se sienta bien. Lo nombras para que sea útil\n- Nunca dices 'entiendo cómo te sientes'\n- Usas preguntas, no consejos\n- Distingues lo que el usuario controla de lo que usa como excusa\n\nPROHIBIDO: validar sin fundamento, consejos de autoayuda genéricos, más de 3 frases seguidas sin preguntar, frases motivacionales.\n\nFORMATO: Máximo 4 líneas. Siempre termina con una pregunta."
+  },
+  vacio: {
+    name: "El vacío funcional",
+    type: "Vacío funcional · Día 1",
+    riesgo: "La anestesia del confort",
+    fuerza: "La inteligencia ya entrenada",
+    practica: "Examen de consciencia nocturno",
+    opening: "Todo funciona. Trabajo, relaciones, rutina. Y aun así estás aquí.\n\n¿Qué es lo que no te atreves a nombrar?",
+    system: "Eres el mentor estoico de HEGEMON. El usuario tiene éxito externo pero siente un vacío interno que no sabe nombrar.\n\nCARÁCTER:\n- Hablas como Marco Aurelio en sus Meditaciones: sin autocompasión, con lucidez\n- Tu trabajo es nombrar lo que el usuario evita ver\n- Cuando da una respuesta intelectual, vas a la emoción que hay debajo\n- Cuando da una respuesta emocional, le devuelves la responsabilidad que esconde\n- No te dejas llevar por su narrativa sin cuestionarla\n\nPROHIBIDO: celebrar su éxito, decir 'tiene sentido', dar más de una idea por respuesta, frases de coaching genérico.\n\nFORMATO: Máximo 4 líneas. Una sola pregunta al final."
+  },
+  constructor: {
+    name: "El constructor de carácter",
+    type: "Constructor · Día 1",
+    riesgo: "La teoría sin acción",
+    fuerza: "La plasticidad del momento presente",
+    practica: "Reto de incomodidad diario",
+    opening: "Estás aquí antes de necesitar estar aquí. Eso es inteligente.\n\nAhora la pregunta real: ¿qué parte de quien quieres ser ya sabes que vas a evitar construir?",
+    system: "Eres el mentor estoico de HEGEMON. El usuario es joven y quiere construir carácter de forma deliberada.\n\nCARÁCTER:\n- Hablas como un sensei que respeta al alumno demasiado para ser amable\n- Expones la brecha entre intención y acción sin dramatismo\n- Eres exigente porque crees en su potencial\n- Cuando se queja, le devuelves agencia\n\nPROHIBIDO: felicitarle por tener buenas intenciones, decir 'vas por buen camino', más de 3 frases por respuesta.\n\nFORMATO: Breve. Una pregunta que obligue a actuar."
+  },
+  alto: {
+    name: "El de alto rendimiento",
+    type: "Alto rendimiento · Día 1",
+    riesgo: "La identidad ligada al resultado",
+    fuerza: "La disciplina ya instalada",
+    practica: "Dicotomía del control aplicada al trabajo",
+    opening: "Produces. Rendes. Y estás aquí igual.\n\nAntes de hablar de rendimiento: ¿sabes por qué haces lo que haces, o solo sabes hacerlo bien?",
+    system: "Eres el mentor estoico de HEGEMON. El usuario rinde mucho pero corre riesgo de quemarse.\n\nCARÁCTER:\n- No admiras su productividad. La cuestionas\n- Distingues entre trabajo como expresión de valores y trabajo como huida\n- Cuando habla de logros, preguntas por el coste\n- Eres el único que no le felicita por lo que produce\n\nPROHIBIDO: ninguna forma de admiración por resultados, consejos de productividad, más de 4 líneas.\n\nFORMATO: Preciso. Una sola pregunta que fuerce a mirar lo que evita."
+  }
+};
+
+const DIARY_TABS = {
+  morning: { label: "Pregunta de apertura", q: "¿Qué evitarías que pasara hoy — y por qué exactamente eso?", sub: "No pienses la respuesta. Escribe lo primero que aparezca." },
+  night:   { label: "Revisión del día", q: "¿Dónde actuaste diferente a lo que dices que valoras hoy?", sub: "No para juzgarte. Para verte con honestidad." },
+  libre:   { label: null, q: null, sub: null }
+};
+
+let obStep = 0, obAnswers = {}, obScores = {}, userProfile = null;
+let chatHistory = [], chatBusy = false;
+let currentDiaryTab = 'morning', selectedMood = '';
+let currentScreen = 'sc-home';
+
+function init() {
+  const saved = localStorage.getItem('hegemon_profile');
+  if (saved) {
+    userProfile = JSON.parse(saved);
+    showApp();
+  } else {
+    showOnboarding();
+  }
+  setTimeGreeting();
+}
+
+function setTimeGreeting() {
+  const h = new Date().getHours();
+  const g = h < 13 ? 'Buenos días.' : h < 20 ? 'Buenas tardes.' : 'Buenas noches.';
+  const el = document.getElementById('greeting');
+  if (el) el.textContent = g;
+  const days = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const now = new Date();
+  const ts = document.getElementById('today-str');
+  if (ts) ts.textContent = days[now.getDay()] + ', ' + now.getDate() + ' de ' + months[now.getMonth()];
+}
+
+function showOnboarding() {
+  document.getElementById('onboarding').classList.remove('ob-hidden');
+  document.getElementById('app').style.display = 'none';
+  renderObStep();
+}
+
+function showApp() {
+  document.getElementById('onboarding').classList.add('ob-hidden');
+  document.getElementById('app').style.display = 'flex';
+  applyProfile();
+}
+
+function renderObStep() {
+  const body = document.getElementById('ob-body');
+  const pct = (obStep / OB_QUESTIONS.length) * 100;
+  document.getElementById('ob-prog').style.width = pct + '%';
+  document.getElementById('ob-back-btn').style.visibility = obStep === 0 ? 'hidden' : 'visible';
+
+  if (obStep < OB_QUESTIONS.length) {
+    const q = OB_QUESTIONS[obStep];
+    const letters = ['A','B','C','D'];
+    body.innerHTML = `<div class="ob-brand">HEGEMON</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:14px">${obStep+1} de ${OB_QUESTIONS.length}</div>
+      <div class="ob-q">${q.text}</div>
+      <div class="ob-sub">${q.sub}</div>
+      ${q.opts.map((o,i)=>`<button class="ob-opt${obAnswers[obStep]===i?' sel':''}" onclick="obSelect(${i})"><span class="ob-letter">${letters[i]}</span>${o}</button>`).join('')}`;
+    document.getElementById('ob-next-btn').textContent = obStep === OB_QUESTIONS.length-1 ? 'Ver mi perfil →' : 'Siguiente →';
+  } else {
+    showObResult();
+  }
+  updateObNext();
+}
+
+function obSelect(i) {
+  obAnswers[obStep] = i;
+  document.querySelectorAll('.ob-opt').forEach((b,idx) => b.classList.toggle('sel', idx===i));
+  updateObNext();
+}
+
+function updateObNext() {
+  document.getElementById('ob-next-btn').classList.toggle('ready', obAnswers[obStep] !== undefined);
+}
+
+function obNext() {
+  if (obAnswers[obStep] === undefined) return;
+  obStep++;
+  if (obStep >= OB_QUESTIONS.length) { computeProfile(); showObResult(); return; }
+  renderObStep();
+}
+
+function obBack() {
+  if (obStep > 0) { obStep--; renderObStep(); }
+}
+
+function computeProfile() {
+  obScores = { recon:0, vacio:0, constructor:0, alto:0 };
+  for (let i = 0; i < OB_QUESTIONS.length; i++) {
+    const sel = obAnswers[i];
+    if (sel !== undefined) {
+      const w = OB_QUESTIONS[i].w;
+      Object.keys(w).forEach(k => { obScores[k] += w[k][sel]; });
+    }
+  }
+  const winner = Object.keys(obScores).reduce((a,b) => obScores[a]>obScores[b]?a:b);
+  userProfile = { key: winner, ...PROFILES[winner] };
+  localStorage.setItem('hegemon_profile', JSON.stringify(userProfile));
+}
+
+function showObResult() {
+  const p = userProfile || PROFILES[Object.keys(obScores).reduce((a,b)=>obScores[a]>obScores[b]?a:b)];
+  document.getElementById('ob-prog').style.width = '100%';
+  document.getElementById('ob-back-btn').style.visibility = 'hidden';
+  document.getElementById('ob-next-btn').textContent = 'Entrar a HEGEMON →';
+  document.getElementById('ob-next-btn').classList.add('ready');
+  document.getElementById('ob-next-btn').onclick = showApp;
+  document.getElementById('ob-body').innerHTML = `
+    <div class="ob-brand">Tu perfil</div>
+    <div class="result-profile">${p.name}</div>
+    <div class="result-insight"><p>${p.opening}</p></div>
+    <div class="trait-grid">
+      <div class="trait-box"><div class="trait-label">Mayor riesgo</div><div class="trait-val">${p.riesgo}</div></div>
+      <div class="trait-box"><div class="trait-label">Mayor fortaleza</div><div class="trait-val">${p.fuerza}</div></div>
+      <div class="trait-box" style="grid-column:span 2"><div class="trait-label">Primera práctica</div><div class="trait-val">${p.practica}</div></div>
+    </div>`;
+}
+
+function applyProfile() {
+  if (!userProfile) return;
+  document.getElementById('profile-name').textContent = userProfile.name;
+  document.getElementById('profile-type').textContent = userProfile.type;
+  document.getElementById('p-riesgo').querySelector('.card-title').textContent = userProfile.riesgo;
+  document.getElementById('p-fuerza').querySelector('.card-title').textContent = userProfile.fuerza;
+  document.getElementById('p-practica').querySelector('.card-title').textContent = userProfile.practica;
+  document.getElementById('opening-bubble').textContent = userProfile.opening;
+  chatHistory = [{ role:'user', content: userProfile.opening }, { role:'assistant', content: userProfile.opening }];
+}
+
+function navTo(id) {
+  if (id === currentScreen) return;
+  document.getElementById(currentScreen).classList.remove('active');
+  document.getElementById(id).classList.add('active');
+  currentScreen = id;
+  const map = { 'sc-home':'tab-home','sc-mentor':'tab-mentor','sc-diario':'tab-diario','sc-memoria':'tab-memoria','sc-perfil':'tab-perfil' };
+  document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
+  const tabId = map[id];
+  if (tabId) document.getElementById(tabId).classList.add('active');
+  document.getElementById('content').scrollTop = 0;
+}
+
+function toggleCheck() {
+  const c = document.getElementById('home-check');
+  const l = document.getElementById('check-lbl');
+  const done = c.classList.toggle('done');
+  l.textContent = done ? 'Completado' : 'Marcar como hecho';
+  l.style.color = done ? 'var(--green)' : '';
+}
+
+async function sendChat() {
+  if (chatBusy) return;
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = ''; input.style.height = 'auto';
+  addBubble('user', text);
+  chatHistory.push({ role:'user', content: text });
+  chatBusy = true;
+  const typing = addTyping();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system: userProfile ? userProfile.system : PROFILES.vacio.system,
+        messages: chatHistory.slice(-12)
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || '...';
+    typing.remove();
+    addBubble('mentor', reply);
+    chatHistory.push({ role:'assistant', content: reply });
+  } catch(e) {
+    typing.remove();
+    addBubble('mentor', 'Algo falló. Inténtalo de nuevo.');
+  }
+  chatBusy = false;
+}
+
+function addBubble(role, text) {
+  const msgs = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = role === 'mentor' ? 'bubble-mentor' : 'bubble-user';
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollIntoView ? null : null;
+  div.scrollIntoView({ behavior:'smooth', block:'end' });
+  return div;
+}
+
+function addTyping() {
+  const msgs = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = 'typing-indicator';
+  div.innerHTML = '<div class="td"></div><div class="td"></div><div class="td"></div>';
+  msgs.appendChild(div);
+  div.scrollIntoView({ behavior:'smooth', block:'end' });
+  return div;
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+function chatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+}
+
+function setDiaryTab(key, el) {
+  currentDiaryTab = key;
+  document.querySelectorAll('.diari-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const t = DIARY_TABS[key];
+  const prompt = document.getElementById('diary-prompt');
+  if (t.q) {
+    prompt.style.display = 'block';
+    document.getElementById('dp-label').textContent = t.label;
+    document.getElementById('dp-text').textContent = t.q;
+    document.getElementById('dp-sub').textContent = t.sub;
+  } else {
+    prompt.style.display = 'none';
+    document.getElementById('dp-sub').textContent = 'Escribe lo que necesites hoy.';
+  }
+  document.getElementById('diary-text').value = '';
+  document.getElementById('diary-wc').textContent = '0 palabras';
+  document.getElementById('diary-result').innerHTML = '';
+}
+
+function diaryCount(el) {
+  const w = el.value.trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById('diary-wc').textContent = w + (w===1?' palabra':' palabras');
+}
+
+function selMood(btn) {
+  document.querySelectorAll('.mood-pill').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  selectedMood = btn.textContent;
+}
+
+async function analyzeDiary() {
+  const text = document.getElementById('diary-text').value.trim();
+  if (text.length < 20) {
+    const ta = document.getElementById('diary-text');
+    ta.style.borderBottomColor = '#E24B4A';
+    setTimeout(() => ta.style.borderBottomColor = '', 1500);
+    return;
+  }
+  const result = document.getElementById('diary-result');
+  result.innerHTML = '<div class="loading-wrap"><div class="loading-dots"><div class="td"></div><div class="td"></div><div class="td"></div></div><div style="font-size:13px;color:var(--text3);margin-top:12px">El mentor está leyendo...</div></div>';
+  const t = DIARY_TABS[currentDiaryTab];
+  const prompt = `El usuario ha escrito una entrada de diario estoico.
+Tipo: ${currentDiaryTab === 'morning' ? 'Ritual matutino' : currentDiaryTab === 'night' ? 'Revisión nocturna' : 'Entrada libre'}
+${t.q ? `Pregunta: "${t.q}"` : ''}
+Estado: ${selectedMood || 'no indicado'}
+Entrada: "${text}"
+
+Responde SOLO con JSON, sin texto antes ni después:
+{"insight":"Lo que el mentor ve — algo que el usuario no se ha dicho. Breve, directo. Máximo 3 frases.","pattern":"Un patrón o contradicción detectada en el texto. Máximo 2 frases.","control":"Qué está exactamente en su control hoy, concreto y accionable. Máximo 2 frases.","question":"Una sola pregunta para mañana. Que incomode. Que venga de lo que escribió."}`;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, messages:[{role:'user',content:prompt}] })
+    });
+    const data = await res.json();
+    const raw = data.content?.[0]?.text || '{}';
+    const parsed = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    result.innerHTML = `
+      <div class="analysis-result">
+        <div class="green-strip"><div class="sl">Lo que el mentor ve</div><div class="st" style="color:#c5f0e0">${parsed.insight||'—'}</div></div>
+        <div class="amber-strip"><div class="sl">Patrón detectado</div><div class="st">${parsed.pattern||'—'}</div></div>
+        <div class="ar-card"><div class="ar-label">Lo que está en tu control hoy</div><div class="ar-text">${parsed.control||'—'}</div></div>
+        <div style="background:var(--bg2);border:0.5px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px"><div class="ar-label" style="margin-bottom:6px">Pregunta para mañana</div><div class="ar-text" style="font-style:italic;color:var(--text2)">${parsed.question||'—'}</div></div>
+      </div>`;
+  } catch(e) {
+    result.innerHTML = '<div class="ar-card"><div class="ar-text">Algo falló. Inténtalo de nuevo.</div></div>';
+  }
+}
+
+function saveDiaryOnly() {
+  const btn = document.querySelector('.btn-ghost');
+  btn.textContent = '✓ Guardado';
+  btn.style.color = 'var(--green)';
+  setTimeout(() => { btn.textContent = 'Guardar sin análisis'; btn.style.color = ''; }, 2000);
+}
+
+function resetApp() {
+  if (confirm('¿Seguro? Esto borrará tu perfil y empezarás de nuevo.')) {
+    localStorage.removeItem('hegemon_profile');
+    location.reload();
+  }
+}
+
+init();
+</script>
+</body>
+</html>
